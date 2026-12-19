@@ -29,10 +29,26 @@ jobs:
           cache-dependency-path: requirements-test.txt
 
       - name: Install the test requirements
-        run: pip install -r requirements-test.txt
+        run: |
+          pip install -r requirements-test.txt
+          pip list 2>/dev/null | grep -iE "^(pytest|homeassistant|anyio|pytest-homeassistant)" | while IFS= read -r line; do
+            echo "::notice::${line}"
+          done
 
       - name: Run the tests
-        run: python -m pytest
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -rfE --tb=line 2>&1 | tee pytest.log
+
+      - name: Show failures as annotations
+        if: failure()
+        shell: bash
+        run: |
+          grep -E "^(FAILED|ERROR|E  )|Error|error:" pytest.log | head -40 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done
+          tail -5 pytest.log | while IFS= read -r line; do echo "::error::${line}"; done
 
   hassfest:
     name: Home Assistant validation

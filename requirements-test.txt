@@ -1,6 +1,7 @@
 # Install with: python -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-homeassistant
 pytest
+# Pins the matching homeassistant release; installing homeassistant on its own
+# as well let pip fall back to a 2021 version of this plugin.
 pytest-homeassistant-custom-component
 bleak-retry-connector
 # pulled in by homeassistant.components.bluetooth on import
